@@ -5,7 +5,6 @@ package httpapi
 // in Today automatically, completing a card completes the task.
 
 import (
-	"context"
 	"errors"
 	"net/http"
 	"regexp"
@@ -191,7 +190,6 @@ func (s *Server) moveCard(c *gin.Context) {
 	if targetDone != sourceDone {
 		done := targetDone
 		if _, err := s.store.UpdateEntry(c.Request.Context(), userID, entryID, store.EntryPatch{Completed: &done}); err == nil {
-			go s.fireWebhooks(context.Background(), userID, "entry.updated", nil)
 		}
 	}
 	targetName, sourceName := "", ""
@@ -209,6 +207,6 @@ func (s *Server) moveCard(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-var reDoneCol = regexp.MustCompile(`(?i)\b(done|complete|finished|shipped|closed)\b`)
+var reDoneCol = regexp.MustCompile(`(?i)\b` + store.DoneColumnWords + `\b`)
 
 func doneishColumn(name string) bool { return reDoneCol.MatchString(name) }
